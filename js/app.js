@@ -112,8 +112,6 @@ function generateBarcode() {
 			format: "UPC",
 			displayValue: true
 		});
-		document.getElementById("barcodeDisplay").style.display = "block";
-		showSaveUPC();
 	}
 	else {
 		// Generate the barcode using JsBarcode library
@@ -122,6 +120,8 @@ function generateBarcode() {
 			displayValue: true
 		});
 	}
+	document.getElementById("barcodeDisplay").style.display = "block";
+	showSaveUPC();
 }
 
 function submitInfo() {
@@ -146,6 +146,14 @@ function submitInfo() {
 			showMessage("UPC/PLU is already in use. Please use another UPC/PLU.");
 			return;
 		}
+	}
+
+	let codeType = document.getElementById("codeType").value;
+
+	//Cleaning input to only UPC
+	//Might cause issues if an items first two numbers are not 00
+	if (codeType == "ITF14") {
+		inputNum = inputNum.substring(2);
 	}
 
 	localStorage.setItem(inputName, inputNum);
