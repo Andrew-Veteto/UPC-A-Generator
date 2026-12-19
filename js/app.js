@@ -18,7 +18,7 @@ function updateDigitCount() {
 		} else {
 			document.getElementById("digitCountMessage").style.color = "#6c757d";
 		}
-	}else {
+	} else {
 		if (count === 4 || count === 5 || count === 13) {
 			document.getElementById("digitCountMessage").style.color = "green";
 		} else if (prefersDarkScheme.matches) {
@@ -90,6 +90,9 @@ function cleanInput(input) {
 		else if (input.length == 5) {
 			input = "00000000" + input;
 		}
+		else if (input.length == 11) {
+			input = "00" + input;
+		}
 		else if (input.length !== 13) {
 			showMessage("Please enter **exactly 13 digits** for a ITF14 barcode. The 14th (check) digit will be automatically calculated for you.");
 			return "bad";
@@ -109,6 +112,8 @@ function generateBarcode() {
 			format: "UPC",
 			displayValue: true
 		});
+		document.getElementById("barcodeDisplay").style.display = "block";
+		showSaveUPC();
 	}
 	else {
 		// Generate the barcode using JsBarcode library
@@ -117,10 +122,6 @@ function generateBarcode() {
 			displayValue: true
 		});
 	}
-	// Ensure barcode display is visible after generation
-	document.getElementById("barcodeDisplay").style.display = "block";
-	showSaveUPC();
-	// }
 }
 
 function submitInfo() {
@@ -269,13 +270,13 @@ function makeCards() {
 	renderCards(savedItems);
 }
 
-function updateInstructions(){
+function updateInstructions() {
 	let codeType = document.getElementById("codeType").value;
 	if (codeType == "UPC") {
 		document.getElementById("instructions").innerText = "Enter in 4, 5, or 11 digits to generate a UPC Barcode";
 		document.getElementById("numberInput").placeholder = "Enter first 4, 5, or 11 digits (e.g., 012345)";
 		updateDigitCount();
-	}else {
+	} else {
 		document.getElementById("instructions").innerText = "Enter in 4, 5, or 13 digits to generate a ITF14 Barcode";
 		document.getElementById("numberInput").placeholder = "Enter first 4, 5, or 13 digits (e.g., 012345)";
 		updateDigitCount();
