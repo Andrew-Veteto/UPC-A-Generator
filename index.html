@@ -18,9 +18,17 @@
 
     <div class="container text-center py-5">
 
-        <h2 class="mb-4 display-6">Enter in 11 digits or a produce PLU to generate a UPC Barcode</h2>
-        <input type="number" id="numberInput" placeholder="Enter first 11 digits (e.g., 01234567890)" maxlength="11"
-            class="form-control mb-1 mx-auto" style="max-width: 300px;" oninput="updateDigitCount()" />
+        <h2 id="instructions" class="mb-4 display-6">Enter in 4, 5, or 11 digits to generate a UPC Barcode</h2>
+
+        <div id="inputZone">
+            <input type="number" id="numberInput" placeholder="Enter first 4, 5, or 11 digits (e.g., 012345)" maxlength="11"
+                class="form-control" style="max-width: 300px;" oninput="updateDigitCount()" />
+
+            <select id="codeType" title="UPC-A" onchange="updateInstructions()">
+                <option value="UPC">UPC-A</option>
+                <option value="ITF14">ITF14</option>
+            </select>
+        </div>
 
         <span id="digitCountMessage">0 digits entered.</span>
 
@@ -39,14 +47,8 @@
         <hr>
         <h3>Saved Barcodes</h3>
         <br>
-        <input 
-            type="text"
-            id="searchInput"
-            placeholder="Search saved items by name"
-            class="form-control mb-4 mx-auto"
-            style="max-width: 300px;"
-            oninput="searchCards()"
-        />
+        <input type="text" id="searchInput" placeholder="Search saved items by name" class="form-control mb-4 mx-auto"
+            style="max-width: 300px;" oninput="searchCards()" />
 
         <div id="cardsWrapper">
             <div id="cardsArea" class="d-flex flex-wrap justify-content-center gap-3">
