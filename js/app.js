@@ -27,14 +27,6 @@ function updateDigitCount() {
 			document.getElementById("digitCountMessage").style.color = "#6c757d";
 		}
 	}
-	// Easiest way to prevent a user to mess up the UI
-	// If a user was to generate a barcode then edit
-	// the input field the UI to let them know would
-	// render under the save screen. This is a simple
-	// fix that won't allow the user to save a UPC
-	// aslong as they don't change the input field
-	// after its been verified
-	hideSaveUPC();
 }
 
 function showMessage(message) {
@@ -117,6 +109,7 @@ function generateBarcode(isExisting, genNum) {
 			format: codeType,
 			displayValue: true
 		});
+		hideSaveUPC();
 	} else {
 		JsBarcode("#barcodeDisplay", input, {
 			format: codeType,
@@ -130,8 +123,13 @@ function submitInfo() {
 	let inputName = document.getElementById("nameInput").value;
 	let inputNum = document.getElementById("numberInput").value;
 
-	if (!inputName || !inputNum) {
-		showMessage("Both name and UPC are required to save.");
+	if (!inputNum) {
+		inputNum = cleanInput(inputNum)
+	}
+
+	if (!inputName) {
+		hideSaveName();
+		showMessage("A name is required to save barcode number.");
 		return;
 	}
 
@@ -270,7 +268,7 @@ function updateInstructions() {
 		document.getElementById("instructions").innerText = "Enter in 11 or less digits to generate a UPC Barcode";
 		updateDigitCount();
 	} else if (codeType == "ITF14") {
-		document.getElementById("instructions").innerText = "Enter in 13 digits or less generate a ITF14 Barcode";
+		document.getElementById("instructions").innerText = "Enter in 13 or less digits to generate a ITF14 Barcode";
 		updateDigitCount();
 	}
 }

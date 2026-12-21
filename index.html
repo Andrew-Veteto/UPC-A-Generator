@@ -22,6 +22,7 @@
 
         <div id="inputZone">
             <input type="number" id="numberInput" placeholder="(e.g., 012345)" maxlength="11"
+                inputmode="numeric" pattern="[0-9]*"
                 class="form-control" style="max-width: 300px;" oninput="updateDigitCount()" />
 
             <select id="codeType" title="UPC-A" onchange="updateInstructions()">
