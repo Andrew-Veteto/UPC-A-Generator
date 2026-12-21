@@ -18,7 +18,7 @@ function updateDigitCount() {
 		} else {
 			document.getElementById("digitCountMessage").style.color = "#6c757d";
 		}
-	} else {
+	} else if (codeType == "ITF14") {
 		if (count === 4 || count === 5 || count === 13) {
 			document.getElementById("digitCountMessage").style.color = "green";
 		} else if (prefersDarkScheme.matches) {
@@ -68,60 +68,62 @@ function hideSaveName() {
 	document.body.classList.remove('overlay-active');
 }
 
+function addZeros(codeType, input) {
+	let temp;
+	if (codeType == "UPC") {
+		temp = "00000000000";
+		temp = temp.slice(input.length) + input;
+	}
+	else if (codeType == "ITF14") {
+		temp = "0000000000000";
+		temp = temp.slice(input.length) + input;
+	}
+	return temp;
+}
+
 function cleanInput(input) {
 	let codeType = document.getElementById("codeType").value;
 
 	if (codeType == "UPC") {
-		if (input.length == 4) {
-			input = "0000000" + input;
-		}
-		if (input.length == 5) {
-			input = "000000" + input;
-		}
-		if (input.length !== 11) {
-			showMessage("Please enter **exactly 11 digits** for a UPC-A barcode. The 12th (check) digit will be automatically calculated for you.");
+		if (input.length > 11) {
+			showMessage("Please enter 11 or less digits for a UPC-A barcode. The 12th (check) digit will be automatically calculated for you.");
 			return "bad";
+		} else {
+			input = addZeros(codeType, input);
+			return input;
 		}
 	} else if (codeType == "ITF14") {
-		if (input.length == 4) {
-			console.log("test");
-			input = "000000000" + input;
-		}
-		else if (input.length == 5) {
-			input = "00000000" + input;
-		}
-		else if (input.length == 11) {
+		if (input.length == 11) {
 			input = "00" + input;
+			return input;
 		}
-		else if (input.length !== 13) {
-			showMessage("Please enter **exactly 13 digits** for a ITF14 barcode. The 14th (check) digit will be automatically calculated for you.");
+		if (input.length > 13) {
+			showMessage("Please enter 13 or less digits for a ITF14 barcode. The 14th (check) digit will be automatically calculated for you.");
 			return "bad";
+		} else {
+			input = addZeros(codeType, input);
+			return input;
 		}
 	}
-	return input;
 }
 
-function generateBarcode() {
+function generateBarcode(isExisting, genNum) {
 	let input = document.getElementById("numberInput").value;
 	let codeType = document.getElementById("codeType").value;
 	input = cleanInput(input);
-	// if (input !== "bad") {
-	if (codeType === "UPC") {
-		// Generate the barcode using JsBarcode library
-		JsBarcode("#barcodeDisplay", input, {
-			format: "UPC",
+
+	if (isExisting) {
+		JsBarcode("#barcodeDisplay", genNum, {
+			format: codeType,
 			displayValue: true
 		});
-	}
-	else {
-		// Generate the barcode using JsBarcode library
+	} else {
 		JsBarcode("#barcodeDisplay", input, {
-			format: "ITF14",
+			format: codeType,
 			displayValue: true
 		});
+		showSaveUPC();
 	}
-	document.getElementById("barcodeDisplay").style.display = "block";
-	showSaveUPC();
 }
 
 function submitInfo() {
@@ -143,7 +145,7 @@ function submitInfo() {
 		}
 		if (inputNum == value) {
 			hideSaveName();
-			showMessage("UPC/PLU is already in use. Please use another UPC/PLU.");
+			showMessage("Barcode number is already in use. Please use another one.");
 			return;
 		}
 	}
@@ -222,7 +224,7 @@ function renderCards(itemsToRender) {
 		itemUpc.style.fontSize = "0.75rem";
 
 		const deleteButton = document.createElement("button");
-		deleteButton.textContent = "×";
+		deleteButton.textContent = "x";
 		deleteButton.classList.add("delete-btn");
 		deleteButton.onclick = function () {
 			deleteItem(item.name, item.upc);
@@ -235,23 +237,7 @@ function renderCards(itemsToRender) {
 		showCodeButton.classList.add("btn", "btn-primary", "btn-sm", "mt-2");
 		showCodeButton.onclick = function () {
 			let input = cleanInput(item.upc);
-			let codeType = document.getElementById("codeType").value;
-			if (codeType === "UPC") {
-				// Generate the barcode using JsBarcode library
-				JsBarcode("#barcodeDisplay", input, {
-					format: "UPC",
-					displayValue: true
-				});
-			}
-			else {
-				// Generate the barcode using JsBarcode library
-				JsBarcode("#barcodeDisplay", input, {
-					format: "ITF14",
-					displayValue: true
-				});
-			}
-			// Ensure barcode display is visible after generation
-			document.getElementById("barcodeDisplay").style.display = "block";
+			generateBarcode(true, input);
 		};
 
 		card.appendChild(itemName);
@@ -281,12 +267,10 @@ function makeCards() {
 function updateInstructions() {
 	let codeType = document.getElementById("codeType").value;
 	if (codeType == "UPC") {
-		document.getElementById("instructions").innerText = "Enter in 4, 5, or 11 digits to generate a UPC Barcode";
-		document.getElementById("numberInput").placeholder = "Enter first 4, 5, or 11 digits (e.g., 012345)";
+		document.getElementById("instructions").innerText = "Enter in 11 or less digits to generate a UPC Barcode";
 		updateDigitCount();
-	} else {
-		document.getElementById("instructions").innerText = "Enter in 4, 5, or 13 digits to generate a ITF14 Barcode";
-		document.getElementById("numberInput").placeholder = "Enter first 4, 5, or 13 digits (e.g., 012345)";
+	} else if (codeType == "ITF14") {
+		document.getElementById("instructions").innerText = "Enter in 13 digits or less generate a ITF14 Barcode";
 		updateDigitCount();
 	}
 }
